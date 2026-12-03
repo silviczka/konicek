@@ -25,7 +25,13 @@ Read `podklady/kone.json` first and match its tone. A new entry has exactly thes
 
 The `id` must not already exist. Append the horse to the end of the list and keep the file's 2-space JSON formatting.
 
-## 2. Draw the portrait
+## 2. Write the English profile
+
+The app also runs in English. Add the horse to `src/lib/horses.en.ts` under the same `id`, with `name`, `breed`, `bio` and `interests` (same number of interests as in Czech).
+
+Don't translate word for word: write it the way an English dating profile would be funny. Swap Czech names, puns and references for English ones (Bára → Bonnie, Hopík the rocking horse → Rocky, Tatranky → trail mix). Keep the facts the same: it's the same horse.
+
+## 3. Draw the portrait
 
 Create `podklady/kone/<id>.svg`. Open an existing portrait (e.g. `podklady/kone/bara.svg`) and follow its structure:
 
@@ -37,8 +43,8 @@ Create `podklady/kone/<id>.svg`. Open an existing portrait (e.g. `podklady/kone/
 
 Only add files to `podklady/`; never delete or move anything there.
 
-## 3. Check it
+## 4. Check it
 
-Run `npm test`. `src/lib/catalog.test.ts` loads kone.json through `parseHorses` and fails with the horse's position and the broken field if something is wrong. It also fails if the SVG is missing. Fix the data and run it again until it passes.
+Run `npm test`. `src/lib/catalog.test.ts` loads kone.json through `parseHorses` and fails with the horse's position and the broken field if something is wrong. It also fails if the SVG is missing. `src/lib/i18n.test.ts` fails if the English profile is missing or has a different number of interests. Fix it and run again until everything passes.
 
-Then tell the user (in Czech) who you added, with the bio, and that they will see the horse in the app (`npm run dev`).
+Then tell the user (in Czech) who you added, with the bio in both languages, and that they will see the horse in the app (`npm run dev`).

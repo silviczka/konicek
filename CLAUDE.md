@@ -26,7 +26,7 @@ Koníček 🐴: "Tinder for horses", frontend only (no backend, no login). Built
 
 - Function components with a named export, one component per file in `src/components/`.
 - Logic without React goes to `src/lib/`, with a test next to it (`*.test.ts`).
-- UI texts in Czech and with humor; code (names, comments) in English.
+- UI texts with humor, in Czech and English: all of them live in `src/lib/messages.ts` (never hardcode texts in components), English horse profiles in `src/lib/horses.en.ts`. English is adapted, not translated word for word (own puns, sayings, names). Code (names, comments) in English.
 - Colors, fonts and radii only from design tokens in `src/index.css` (`@theme`), never hardcoded values.
 - No new dependencies without asking first.
 - Before saying "done", `npm run build` and `npm test` must pass.
