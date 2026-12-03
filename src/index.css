@@ -14,7 +14,8 @@
   --color-meadow: #4f9d69;
   --color-nope: #d64545;
 
-  --font-display: "Fredoka", ui-rounded, system-ui, sans-serif;
+  /* Fonts must cover Czech (č ď ě ň ř ť ů): Fredoka didn't, Baloo 2 does. */
+  --font-display: "Baloo 2", ui-rounded, system-ui, sans-serif;
   --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
 
   --radius-card: 2rem;
