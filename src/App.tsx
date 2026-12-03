@@ -118,6 +118,8 @@ export function App() {
 
   return (
     <div className="mx-auto flex h-dvh max-h-[56rem] w-full max-w-md flex-col gap-4 overflow-x-clip p-4">
+      {/* Every screen needs a page heading; the header (with its h1) is only on the deck. */}
+      {screen !== "deck" && <h1 className="sr-only">{t.appName}</h1>}
       {screen === "deck" && (
         <Header
           matchCount={state.matchIds.length}

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { Messages } from "../lib/messages.ts";
 
 type OutOfHorsesProps = {
@@ -7,6 +8,11 @@ type OutOfHorsesProps = {
 };
 
 export function OutOfHorses({ matchCount, onRestart, t }: OutOfHorsesProps) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // The ✕ / ♥ buttons just vanished: catch the keyboard focus so it isn't lost.
+  useEffect(() => headingRef.current?.focus(), []);
+
   return (
     <section
       aria-labelledby="out-of-horses-title"
@@ -17,7 +23,9 @@ export function OutOfHorses({ matchCount, onRestart, t }: OutOfHorsesProps) {
       </p>
       <h2
         id="out-of-horses-title"
-        className="font-display text-4xl font-semibold"
+        ref={headingRef}
+        tabIndex={-1}
+        className="font-display text-4xl font-semibold outline-none"
       >
         {t.outOfHorses.title}
       </h2>

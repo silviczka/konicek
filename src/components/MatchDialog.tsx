@@ -70,7 +70,7 @@ export function MatchDialog({
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
-            className="border-ink bg-carrot font-display text-card focus-visible:outline-carrot w-full rounded-full border-2 px-6 py-3 text-xl font-semibold transition-transform hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-4 active:scale-95 motion-reduce:transition-none"
+            className="border-ink bg-carrot font-display text-ink focus-visible:outline-carrot w-full rounded-full border-2 px-6 py-3 text-xl font-semibold transition-transform hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-4 active:scale-95 motion-reduce:transition-none"
           >
             {t.matchDialog.continue}
           </button>
