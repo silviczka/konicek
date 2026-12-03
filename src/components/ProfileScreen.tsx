@@ -9,6 +9,7 @@ import {
   type ProfileTextField,
 } from "../lib/profile.ts";
 import { SCREEN_HASH } from "../lib/screen.ts";
+import { LanguageSwitch } from "./LanguageSwitch.tsx";
 import { ProfileCard } from "./ProfileCard.tsx";
 
 type ProfileScreenProps = {
@@ -106,13 +107,16 @@ export function ProfileScreen({
       aria-labelledby="profile-title"
       className="-mx-4 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 pb-4"
     >
-      <a
-        href={SCREEN_HASH.deck}
-        className={`text-ink-soft hover:text-ink self-start rounded-full px-1 font-semibold ${focusRing}`}
-      >
-        <span aria-hidden="true">← </span>
-        {t.profile.back}
-      </a>
+      <div className="flex items-center justify-between gap-2 pt-1">
+        <a
+          href={SCREEN_HASH.deck}
+          className={`text-ink-soft hover:text-ink rounded-full px-1 font-semibold ${focusRing}`}
+        >
+          <span aria-hidden="true">← </span>
+          {t.profile.back}
+        </a>
+        <LanguageSwitch onSwitch={onSwitchLanguage} t={t} />
+      </div>
       <h2
         id="profile-title"
         ref={headingRef}

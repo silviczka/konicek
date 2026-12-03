@@ -1,5 +1,6 @@
 import type { Messages } from "../lib/messages.ts";
 import { SCREEN_HASH } from "../lib/screen.ts";
+import { LanguageSwitch } from "./LanguageSwitch.tsx";
 
 type HeaderProps = {
   matchCount: number;
@@ -26,15 +27,7 @@ export function Header({
         {t.appName}
       </h1>
       <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onSwitchLanguage}
-          lang={t.switchLanguage.to}
-          aria-label={t.switchLanguage.ariaLabel}
-          className={`${pillClass} bg-hay px-3`}
-        >
-          {t.switchLanguage.label}
-        </button>
+        <LanguageSwitch onSwitch={onSwitchLanguage} t={t} />
         <a
           href={SCREEN_HASH.matches}
           aria-label={t.matchesLink(matchCount)}
