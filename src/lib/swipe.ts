@@ -19,6 +19,15 @@ export function remainingHorses<T extends Swipeable>(
   return horses.filter((horse) => !seen.has(horse.id));
 }
 
+/** Matched horses, in the order you matched with them (oldest first). */
+export function matchedHorses<T extends Swipeable>(
+  horses: T[],
+  state: SwipeState,
+): T[] {
+  const byId = new Map(horses.map((horse) => [horse.id, horse]));
+  return state.matchIds.flatMap((id) => byId.get(id) ?? []);
+}
+
 /** Records a decision. It's a match when the user likes a horse that likes them back. */
 export function decide(
   state: SwipeState,

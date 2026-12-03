@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   INITIAL_STATE,
   decide,
+  matchedHorses,
   remainingHorses,
   restart,
   swipeDecision,
@@ -54,6 +55,25 @@ describe("remainingHorses", () => {
   it("is empty when every horse was seen", () => {
     const state = { seenIds: ["pepik", "bara"], matchIds: [] };
     expect(remainingHorses(horses, state)).toEqual([]);
+  });
+});
+
+describe("matchedHorses", () => {
+  const max = { id: "max", likesYou: true };
+  const all = [bara, pepik, max];
+
+  it("lists matches in the order you matched", () => {
+    const state = { seenIds: ["max", "bara"], matchIds: ["max", "bara"] };
+    expect(matchedHorses(all, state)).toEqual([max, bara]);
+  });
+
+  it("is empty with no matches", () => {
+    expect(matchedHorses(all, INITIAL_STATE)).toEqual([]);
+  });
+
+  it("skips ids of horses that no longer exist", () => {
+    const state = { seenIds: [], matchIds: ["ghost", "bara"] };
+    expect(matchedHorses(all, state)).toEqual([bara]);
   });
 });
 
