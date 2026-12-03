@@ -1,15 +1,17 @@
 import { useEffect, useRef } from "react";
 import type { HorseWithPhoto } from "../lib/catalog.ts";
+import type { Messages } from "../lib/messages.ts";
 import { SCREEN_HASH } from "../lib/screen.ts";
 
 type MatchesListProps = {
   matches: HorseWithPhoto[];
+  t: Messages;
 };
 
 const linkClass =
   "rounded-full focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-carrot";
 
-export function MatchesList({ matches }: MatchesListProps) {
+export function MatchesList({ matches, t }: MatchesListProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   // Moving focus to the heading tells keyboard and screen reader users the screen changed.
@@ -24,7 +26,8 @@ export function MatchesList({ matches }: MatchesListProps) {
         href={SCREEN_HASH.deck}
         className={`text-ink-soft hover:text-ink self-start px-1 font-semibold ${linkClass}`}
       >
-        <span aria-hidden="true">← </span>Zpět
+        <span aria-hidden="true">← </span>
+        {t.matches.back}
       </a>
       <h2
         id="matches-title"
@@ -32,19 +35,19 @@ export function MatchesList({ matches }: MatchesListProps) {
         tabIndex={-1}
         className="font-display text-4xl font-semibold outline-none"
       >
-        Tvoje shody
+        {t.matches.title}
       </h2>
 
       {matches.length === 0 ? (
         <div className="rounded-card border-line flex flex-col items-center gap-4 border-2 border-dashed p-8 text-center">
           <p className="text-lg font-semibold">
-            Zatím žádná shoda… Swipuj dál! <span aria-hidden="true">🐴💔</span>
+            {t.matches.empty} <span aria-hidden="true">🐴💔</span>
           </p>
           <a
             href={SCREEN_HASH.deck}
             className={`border-ink bg-hay font-display border-2 px-6 py-2 text-xl font-semibold ${linkClass}`}
           >
-            Jdu swipovat
+            {t.matches.goSwipe}
           </a>
         </div>
       ) : (

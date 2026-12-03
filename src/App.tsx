@@ -1,5 +1,5 @@
 import { AnimatePresence } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DecisionButtons } from "./components/DecisionButtons.tsx";
 import { Header } from "./components/Header.tsx";
 import { HorseCard } from "./components/HorseCard.tsx";
@@ -7,7 +7,14 @@ import { MatchesList } from "./components/MatchesList.tsx";
 import { MatchDialog } from "./components/MatchDialog.tsx";
 import { OutOfHorses } from "./components/OutOfHorses.tsx";
 import { SwipeCard } from "./components/SwipeCard.tsx";
-import { HORSES, type HorseWithPhoto } from "./lib/catalog.ts";
+import { HORSES } from "./lib/catalog.ts";
+import {
+  loadLanguage,
+  localizeHorses,
+  saveLanguage,
+  type Language,
+} from "./lib/i18n.ts";
+import { MESSAGES } from "./lib/messages.ts";
 import { screenFromHash } from "./lib/screen.ts";
 import { loadState, saveState } from "./lib/storage.ts";
 import {
@@ -24,12 +31,19 @@ export function App() {
   const [state, setState] = useState(() =>
     loadState(window.localStorage, HORSE_IDS),
   );
-  const [match, setMatch] = useState<HorseWithPhoto | null>(null);
+  const [language, setLanguage] = useState<Language>(() =>
+    loadLanguage(window.localStorage, navigator.languages),
+  );
+  // Ids, not horse objects, so a language switch re-translates everything.
+  const [matchId, setMatchId] = useState<string | null>(null);
   const [lastDecision, setLastDecision] = useState<Decision>("like");
   const [announcement, setAnnouncement] = useState("");
   const [screen, setScreen] = useState(() =>
     screenFromHash(window.location.hash),
   );
+
+  const t = MESSAGES[language];
+  const horses = useMemo(() => localizeHorses(HORSES, language), [language]);
 
   useEffect(() => {
     const syncScreen = () => setScreen(screenFromHash(window.location.hash));
@@ -39,20 +53,30 @@ export function App() {
 
   useEffect(() => saveState(window.localStorage, state), [state]);
 
-  const remaining = remainingHorses(HORSES, state);
+  useEffect(() => {
+    saveLanguage(window.localStorage, language);
+    document.documentElement.lang = language;
+  }, [language]);
+
+  useEffect(() => {
+    document.title = t.documentTitle[screen];
+  }, [t, screen]);
+
+  const remaining = remainingHorses(horses, state);
   const [current, next] = remaining;
+  const match = horses.find((horse) => horse.id === matchId) ?? null;
 
   function handleDecide(decision: Decision) {
     if (!current) return;
     const result = decide(state, current, decision);
     setLastDecision(decision);
     setState(result.state);
-    if (result.isMatch) setMatch(current);
+    if (result.isMatch) setMatchId(current.id);
     setAnnouncement(
       [
-        `${current.name}: ${decision === "like" ? "ano" : "ne"}.`,
-        result.isMatch && "Je to shoda!",
-        next ? `Další na řadě: ${next.name}.` : "Došli koně.",
+        t.announce.decision(current.name, decision),
+        result.isMatch && t.announce.match,
+        next ? t.announce.next(next.name) : t.announce.empty,
       ]
         .filter(Boolean)
         .join(" "),
@@ -61,21 +85,15 @@ export function App() {
 
   function handleRestart() {
     setState(restart(state));
-    setAnnouncement("Jedeme znovu od začátku!");
+    setAnnouncement(t.announce.restart);
   }
 
   // Arrow keys decide too, only on the deck and not while the match dialog is open.
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (
-        screen !== "deck" ||
-        match ||
-        event.repeat ||
-        event.altKey ||
-        event.ctrlKey
-      )
+      if (screen !== "deck" || matchId || event.repeat) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
         return;
-      if (event.metaKey || event.shiftKey) return;
       if (event.key === "ArrowLeft") handleDecide("nope");
       else if (event.key === "ArrowRight") handleDecide("like");
       else return;
@@ -87,10 +105,16 @@ export function App() {
 
   return (
     <div className="mx-auto flex h-dvh max-h-[56rem] w-full max-w-md flex-col gap-4 overflow-x-clip p-4">
-      {screen === "deck" && <Header matchCount={state.matchIds.length} />}
+      {screen === "deck" && (
+        <Header
+          matchCount={state.matchIds.length}
+          onSwitchLanguage={() => setLanguage(t.switchLanguage.to)}
+          t={t}
+        />
+      )}
       <main className="flex min-h-0 flex-1 flex-col gap-5">
         {screen === "matches" ? (
-          <MatchesList matches={matchedHorses(HORSES, state)} />
+          <MatchesList matches={matchedHorses(horses, state)} t={t} />
         ) : (
           <>
             <div className="relative min-h-0 flex-1">
@@ -98,6 +122,7 @@ export function App() {
                 <OutOfHorses
                   matchCount={state.matchIds.length}
                   onRestart={handleRestart}
+                  t={t}
                 />
               )}
               {next && (
@@ -106,7 +131,7 @@ export function App() {
                   inert
                   className="absolute inset-0 scale-95"
                 >
-                  <HorseCard horse={next} />
+                  <HorseCard horse={next} t={t} />
                 </div>
               )}
               <AnimatePresence initial={false} custom={lastDecision}>
@@ -116,18 +141,19 @@ export function App() {
                     horse={current}
                     decision={lastDecision}
                     onDecide={handleDecide}
+                    t={t}
                   />
                 )}
               </AnimatePresence>
             </div>
-            {current && <DecisionButtons onDecide={handleDecide} />}
+            {current && <DecisionButtons onDecide={handleDecide} t={t} />}
           </>
         )}
       </main>
       <p role="status" className="sr-only">
         {announcement}
       </p>
-      <MatchDialog horse={match} onClose={() => setMatch(null)} />
+      <MatchDialog horse={match} onClose={() => setMatchId(null)} t={t} />
     </div>
   );
 }

@@ -1,21 +1,23 @@
+import type { Messages } from "../lib/messages.ts";
 import type { Decision } from "../lib/swipe.ts";
 
 type DecisionButtonsProps = {
   onDecide: (decision: Decision) => void;
+  t: Messages;
 };
 
 const buttonClass =
   "grid size-18 place-items-center rounded-full border-2 border-ink bg-card text-3xl shadow-card transition-transform hover:scale-105 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-carrot active:scale-95 motion-reduce:transition-none";
 
-export function DecisionButtons({ onDecide }: DecisionButtonsProps) {
+export function DecisionButtons({ onDecide, t }: DecisionButtonsProps) {
   return (
     <div className="flex justify-center gap-12">
       <button
         type="button"
         onClick={() => onDecide("nope")}
-        aria-label="Ne, další kůň"
+        aria-label={t.buttons.nope.label}
         aria-keyshortcuts="ArrowLeft"
-        title="Ne (šipka doleva)"
+        title={t.buttons.nope.title}
         className={`${buttonClass} text-nope`}
       >
         <span aria-hidden="true">✕</span>
@@ -23,9 +25,9 @@ export function DecisionButtons({ onDecide }: DecisionButtonsProps) {
       <button
         type="button"
         onClick={() => onDecide("like")}
-        aria-label="Ano, líbí se mi"
+        aria-label={t.buttons.like.label}
         aria-keyshortcuts="ArrowRight"
-        title="Ano (šipka doprava)"
+        title={t.buttons.like.title}
         className={`${buttonClass} text-carrot`}
       >
         <span aria-hidden="true">♥</span>

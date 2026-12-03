@@ -6,6 +6,7 @@ import {
   type PanInfo,
 } from "motion/react";
 import type { HorseWithPhoto } from "../lib/catalog.ts";
+import type { Messages } from "../lib/messages.ts";
 import { SWIPE_DISTANCE, swipeDecision, type Decision } from "../lib/swipe.ts";
 import { HorseCard } from "./HorseCard.tsx";
 
@@ -14,9 +15,10 @@ type SwipeCardProps = {
   /** Direction of the latest decision; AnimatePresence passes it to the exiting card. */
   decision: Decision;
   onDecide: (decision: Decision) => void;
+  t: Messages;
 };
 
-export function SwipeCard({ horse, decision, onDecide }: SwipeCardProps) {
+export function SwipeCard({ horse, decision, onDecide, t }: SwipeCardProps) {
   const reduceMotion = useReducedMotion();
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-250, 250], [-15, 15]);
@@ -55,20 +57,20 @@ export function SwipeCard({ horse, decision, onDecide }: SwipeCardProps) {
       animate="enter"
       exit="exit"
     >
-      <HorseCard horse={horse} />
+      <HorseCard horse={horse} t={t} />
       <motion.span
         aria-hidden="true"
         style={{ opacity: likeOpacity }}
         className="rounded-tag border-meadow bg-card/80 font-display text-meadow pointer-events-none absolute top-8 left-6 -rotate-12 border-4 px-3 py-1 text-4xl font-bold"
       >
-        ÍHAHA!
+        {t.stamps.like}
       </motion.span>
       <motion.span
         aria-hidden="true"
         style={{ opacity: nopeOpacity }}
         className="rounded-tag border-nope bg-card/80 font-display text-nope pointer-events-none absolute top-8 right-6 rotate-12 border-4 px-3 py-1 text-4xl font-bold"
       >
-        PRRR!
+        {t.stamps.nope}
       </motion.span>
     </motion.div>
   );

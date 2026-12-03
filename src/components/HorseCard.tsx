@@ -1,11 +1,12 @@
 import type { HorseWithPhoto } from "../lib/catalog.ts";
-import { formatDistance, formatNumber } from "../lib/horses.ts";
+import type { Messages } from "../lib/messages.ts";
 
 type HorseCardProps = {
   horse: HorseWithPhoto;
+  t: Messages;
 };
 
-export function HorseCard({ horse }: HorseCardProps) {
+export function HorseCard({ horse, t }: HorseCardProps) {
   const titleId = `horse-${horse.id}-name`;
 
   return (
@@ -15,7 +16,7 @@ export function HorseCard({ horse }: HorseCardProps) {
     >
       <img
         src={horse.photoUrl}
-        alt={`${horse.name} na profilovce`}
+        alt={t.card.photoAlt(horse.name)}
         draggable={false}
         className="min-h-0 w-full flex-1 object-cover"
       />
@@ -24,13 +25,13 @@ export function HorseCard({ horse }: HorseCardProps) {
           id={titleId}
           className="font-display text-4xl leading-none font-semibold"
         >
-          {horse.name}, {formatNumber(horse.age)}
+          {horse.name}, {t.card.age(horse.age)}
         </h2>
         <p className="text-ink-soft font-semibold">
-          {horse.breed} · {formatDistance(horse.distanceKm)}
+          {horse.breed} · {t.card.distance(horse.distanceKm)}
         </p>
         <p className="border-line border-t-2 pt-2">{horse.bio}</p>
-        <ul aria-label="Zájmy" className="flex flex-wrap gap-2">
+        <ul aria-label={t.card.interests} className="flex flex-wrap gap-2">
           {horse.interests.map((interest) => (
             <li
               key={interest}

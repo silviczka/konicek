@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDistance, formatNumber, parseHorses } from "./horses.ts";
+import { parseHorses } from "./horses.ts";
 
 const validHorse = {
   id: "bara",
@@ -42,27 +42,5 @@ describe("parseHorses", () => {
 
   it("rejects duplicate ids", () => {
     expect(() => parseHorses([validHorse, validHorse])).toThrow("duplicate");
-  });
-});
-
-describe("formatNumber", () => {
-  it("uses Czech separators", () => {
-    expect(formatNumber(3200)).toBe("3 200");
-    expect(formatNumber(0.5)).toBe("0,5");
-  });
-});
-
-describe("formatDistance", () => {
-  it("shows meters under one kilometer", () => {
-    expect(formatDistance(0.2)).toBe("200 m od tebe");
-  });
-
-  it("shows kilometers from one kilometer up", () => {
-    expect(formatDistance(1)).toBe("1 km od tebe");
-    expect(formatDistance(1840)).toBe("1 840 km od tebe");
-  });
-
-  it("has a joke for horses right next door", () => {
-    expect(formatDistance(0)).toBe("hned za plotem");
   });
 });

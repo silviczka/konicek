@@ -57,18 +57,5 @@ export function parseHorses(data: unknown): Horse[] {
   return horses;
 }
 
-const numberFormat = new Intl.NumberFormat("cs-CZ", {
-  maximumFractionDigits: 1,
-});
-
-/** Czech number formatting: 3200 -> "3 200", 0.5 -> "0,5". */
-export function formatNumber(value: number): string {
-  return numberFormat.format(value);
-}
-
-/** Human distance for the card: 0.2 -> "200 m od tebe", 3 -> "3 km od tebe". */
-export function formatDistance(km: number): string {
-  if (km < 0.05) return "hned za plotem";
-  if (km < 1) return `${Math.round(km * 1000)} m od tebe`;
-  return `${formatNumber(km)} km od tebe`;
-}
+/** The parts of a horse's profile that get translated. */
+export type HorseText = Pick<Horse, "name" | "breed" | "bio" | "interests">;

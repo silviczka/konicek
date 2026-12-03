@@ -1,24 +1,27 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
 import type { HorseWithPhoto } from "../lib/catalog.ts";
+import type { Messages } from "../lib/messages.ts";
 
 type MatchDialogProps = {
   /** The horse you just matched with; null keeps the dialog closed. */
   horse: HorseWithPhoto | null;
   onClose: () => void;
+  t: Messages;
 };
 
-export function MatchDialog({ horse, onClose }: MatchDialogProps) {
+export function MatchDialog({ horse, onClose, t }: MatchDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const reduceMotion = useReducedMotion();
+  const isOpen = horse !== null;
 
   // A native modal <dialog> traps focus and closes on Esc for free.
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (horse && !dialog.open) dialog.showModal();
-    if (!horse && dialog.open) dialog.close();
-  }, [horse]);
+    if (isOpen && !dialog.open) dialog.showModal();
+    if (!isOpen && dialog.open) dialog.close();
+  }, [isOpen]);
 
   return (
     <dialog
@@ -36,11 +39,11 @@ export function MatchDialog({ horse, onClose }: MatchDialogProps) {
           className="rounded-card border-ink bg-card shadow-card flex flex-col items-center gap-5 border-2 p-6 text-center"
         >
           <h2 id="match-title" className="font-display text-4xl font-semibold">
-            Je to shoda! <span aria-hidden="true">💘</span>
+            {t.matchDialog.title} <span aria-hidden="true">💘</span>
           </h2>
           <div aria-hidden="true" className="flex">
             <span className="border-ink bg-hay font-display grid size-28 place-items-center rounded-full border-2 text-3xl font-semibold">
-              TY
+              {t.matchDialog.you}
             </span>
             <img
               src={horse.photoUrl}
@@ -48,13 +51,13 @@ export function MatchDialog({ horse, onClose }: MatchDialogProps) {
               className="border-ink bg-blush -ml-4 size-28 rounded-full border-2 object-cover"
             />
           </div>
-          <p className="text-lg">Ty a {horse.name} se máte rádi.</p>
+          <p className="text-lg">{t.matchDialog.together(horse.name)}</p>
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
             className="border-ink bg-carrot font-display text-card focus-visible:outline-carrot w-full rounded-full border-2 px-6 py-3 text-xl font-semibold transition-transform hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-offset-4 active:scale-95 motion-reduce:transition-none"
           >
-            Hledat dál
+            {t.matchDialog.continue}
           </button>
         </motion.div>
       )}

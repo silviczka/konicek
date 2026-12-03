@@ -1,11 +1,12 @@
-import { czechPlural } from "../lib/text.ts";
+import type { Messages } from "../lib/messages.ts";
 
 type OutOfHorsesProps = {
   matchCount: number;
   onRestart: () => void;
+  t: Messages;
 };
 
-export function OutOfHorses({ matchCount, onRestart }: OutOfHorsesProps) {
+export function OutOfHorses({ matchCount, onRestart, t }: OutOfHorsesProps) {
   return (
     <section
       aria-labelledby="out-of-horses-title"
@@ -18,23 +19,20 @@ export function OutOfHorses({ matchCount, onRestart }: OutOfHorsesProps) {
         id="out-of-horses-title"
         className="font-display text-4xl font-semibold"
       >
-        Došli koně!
+        {t.outOfHorses.title}
       </h2>
-      <p>
-        Prošla jsi celou stáj. Noví koně se zatím pasou za kopcem, tak jim dej
-        chvilku.
-      </p>
+      <p>{t.outOfHorses.text}</p>
       <p className="font-semibold">
         {matchCount > 0
-          ? `Odnášíš si ${czechPlural(matchCount, ["shodu", "shody", "shod"])}. Ne že by sis vybírala. 😏`
-          : "Shody zatím žádné. Zkus to znovu, třeba si někdo mezitím učesal hřívu."}
+          ? t.outOfHorses.withMatches(matchCount)
+          : t.outOfHorses.noMatches}
       </p>
       <button
         type="button"
         onClick={onRestart}
         className="border-ink bg-hay font-display focus-visible:outline-carrot mt-2 rounded-full border-2 px-6 py-3 text-xl font-semibold transition-transform hover:scale-105 focus-visible:outline-4 focus-visible:outline-offset-4 active:scale-95 motion-reduce:transition-none"
       >
-        Začít znovu <span aria-hidden="true">↺</span>
+        {t.outOfHorses.restart} <span aria-hidden="true">↺</span>
       </button>
     </section>
   );
