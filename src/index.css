@@ -1,1 +1,32 @@
 @import "tailwindcss";
+
+/* Design tokens: the only place for colors, fonts and radii. */
+@theme {
+  /* Warm, playful palette: paper, hay, carrots. No purple gradients. */
+  --color-cream: #fbf6ee;
+  --color-card: #fffdf9;
+  --color-ink: #2b211c;
+  --color-ink-soft: #6b5a50;
+  --color-line: #e2d3c1;
+  --color-carrot: #e8692e;
+  --color-hay: #f2c14e;
+  --color-blush: #ffe0d1;
+  --color-meadow: #4f9d69;
+  --color-nope: #d64545;
+
+  --font-display: "Fredoka", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 2rem;
+  --radius-tag: 1rem;
+
+  --shadow-card: 0 18px 40px -18px rgb(43 33 28 / 0.45);
+}
+
+@layer base {
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+}
