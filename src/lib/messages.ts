@@ -53,6 +53,10 @@ export type Messages = {
     bioPlaceholder: string;
     interests: string;
     interestsHint: string;
+    /** Which language version of the profile you are editing. */
+    editingIn: string;
+    /** Button that switches to the other language to edit that version. */
+    editOther: string;
     privacy: string;
     notImage: string;
     saveFailed: string;
@@ -131,12 +135,15 @@ const cs: Messages = {
     name: "Jméno",
     namePlaceholder: "Jak ti říkají v ohradě?",
     age: "Věk",
-    agePlaceholder: "Kolik ti je?",
+    agePlaceholder: "Kolik ti je? Klidně kreativně.",
     bio: "O mně",
     bioPlaceholder:
       "Napiš něco, na co by kůň swipnul doprava. Zmínka o mrkvi pomáhá.",
     interests: "Zájmy",
     interestsHint: "Až 3, oddělené čárkou. Třeba: mrkev, jízda, kafe",
+    editingIn:
+      "Upravuješ českou verzi. Prázdná pole se převezmou z té anglické.",
+    editOther: "Upravit anglickou verzi",
     privacy:
       "Všechno zůstává jen v tomhle prohlížeči. Koně nikomu nic nevyzvoní.",
     notImage: "Tohle není obrázek. Koně chtějí vidět tvář!",
@@ -208,12 +215,15 @@ const en: Messages = {
     name: "Name",
     namePlaceholder: "What do they call you at the stables?",
     age: "Age",
-    agePlaceholder: "How many candles?",
+    agePlaceholder: "How many candles? Fibbing allowed.",
     bio: "About me",
     bioPlaceholder:
       "Write something a horse would swipe right on. Mentioning carrots helps.",
     interests: "Interests",
     interestsHint: "Up to 3, comma separated. E.g. carrots, riding, coffee",
+    editingIn:
+      "You're editing the English version. Empty fields borrow from the Czech one.",
+    editOther: "Upravit českou verzi",
     privacy: "Everything stays in this browser. The horses won't tell a soul.",
     notImage: "That's not a picture. The horses want to see your face!",
     saveFailed: "Couldn't save that photo. Try a smaller one.",

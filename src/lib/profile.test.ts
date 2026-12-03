@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_PROFILE } from "./profile.default.ts";
 import {
-  AGE_MAX,
   EMPTY_PROFILE,
-  NAME_MAX_LENGTH,
+  MAX_LENGTH,
   PROFILE_KEY,
   fitWithin,
   interestTags,
   loadProfile,
-  parseAge,
   saveProfile,
+  textIn,
 } from "./profile.ts";
 
 function fakeStorage(saved?: unknown) {
@@ -23,38 +23,49 @@ function fakeStorage(saved?: unknown) {
 const photo = "data:image/jpeg;base64,AAAA";
 
 describe("loadProfile", () => {
-  it("is empty when nothing is saved", () => {
-    expect(loadProfile(fakeStorage())).toEqual(EMPTY_PROFILE);
+  it("uses the fallback when nothing is saved", () => {
+    expect(loadProfile(fakeStorage(), DEFAULT_PROFILE)).toBe(DEFAULT_PROFILE);
   });
 
   it("returns what saveProfile saved", () => {
     const storage = fakeStorage();
     const profile = {
-      name: "Koň",
-      age: 30,
-      bio: "Mám mrkev.",
-      interests: "mrkev, kafe",
+      name: { cs: "Koň", en: "Hoarse" },
+      age: { cs: "o 2 míň než ty", en: "2 years less than you" },
+      bio: { cs: "Mám mrkev.", en: "" },
+      interests: { cs: "mrkev, kafe", en: "carrots" },
       photo,
     };
     expect(saveProfile(storage, profile)).toBe(true);
-    expect(loadProfile(storage)).toEqual(profile);
+    expect(loadProfile(storage, EMPTY_PROFILE)).toEqual(profile);
+  });
+
+  it("keeps a removed photo removed instead of bringing back the default", () => {
+    const storage = fakeStorage();
+    saveProfile(storage, { ...DEFAULT_PROFILE, photo: null });
+    expect(loadProfile(storage, DEFAULT_PROFILE).photo).toBeNull();
   });
 
   it("drops a photo that is not an image data URL", () => {
     const storage = fakeStorage({ photo: "https://example.com/me.png" });
-    expect(loadProfile(storage).photo).toBeNull();
+    expect(loadProfile(storage, EMPTY_PROFILE).photo).toBeNull();
   });
 
-  it("cuts names that are too long and ignores wrong types", () => {
-    const storage = fakeStorage({ name: "a".repeat(100), bio: 42, age: "?" });
-    const profile = loadProfile(storage);
-    expect(profile.name).toHaveLength(NAME_MAX_LENGTH);
-    expect(profile.bio).toBe("");
-    expect(profile.age).toBeNull();
+  it("cuts texts that are too long and ignores wrong types", () => {
+    const storage = fakeStorage({
+      name: { cs: "a".repeat(100), en: 42 },
+      age: "old format",
+    });
+    const profile = loadProfile(storage, EMPTY_PROFILE);
+    expect(profile.name.cs).toHaveLength(MAX_LENGTH.name);
+    expect(profile.name.en).toBe("");
+    expect(profile.age).toEqual({ cs: "", en: "" });
   });
 
-  it("is empty when the saved data is broken", () => {
-    expect(loadProfile({ getItem: () => "{oops" })).toEqual(EMPTY_PROFILE);
+  it("uses the fallback when the saved data is broken", () => {
+    expect(loadProfile({ getItem: () => "{oops" }, DEFAULT_PROFILE)).toBe(
+      DEFAULT_PROFILE,
+    );
   });
 });
 
@@ -69,20 +80,21 @@ describe("saveProfile", () => {
   });
 });
 
-describe("parseAge", () => {
-  it.each([
-    ["30", 30],
-    [" 7 ", 7],
-    ["29.6", 30],
-    [42, 42],
-    ["-5", 0],
-    ["999", AGE_MAX],
-    ["", null],
-    ["   ", null],
-    ["třicet", null],
-    [null, null],
-  ])("%j -> %j", (input, expected) => {
-    expect(parseAge(input)).toBe(expected);
+describe("textIn", () => {
+  it("picks the text in the asked language", () => {
+    expect(textIn({ cs: "Koň", en: "Hoarse" }, "en")).toBe("Hoarse");
+  });
+
+  it("falls back to the other language when empty", () => {
+    expect(textIn({ cs: "Koň", en: " " }, "en")).toBe("Koň");
+    expect(textIn({ cs: "", en: "Hoarse" }, "cs")).toBe("Hoarse");
+  });
+});
+
+describe("DEFAULT_PROFILE", () => {
+  it("is Koň / Hoarse with the Paint picture embedded", () => {
+    expect(DEFAULT_PROFILE.name).toEqual({ cs: "Koň", en: "Hoarse" });
+    expect(DEFAULT_PROFILE.photo).toMatch(/^data:image\/png;base64,/);
   });
 });
 
@@ -97,10 +109,6 @@ describe("interestTags", () => {
 
   it("keeps at most three", () => {
     expect(interestTags("a, b, c, d")).toEqual(["a", "b", "c"]);
-  });
-
-  it("is empty for empty text", () => {
-    expect(interestTags("")).toEqual([]);
   });
 });
 

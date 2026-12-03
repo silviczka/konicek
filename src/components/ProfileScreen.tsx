@@ -1,14 +1,12 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
+import type { Language } from "../lib/i18n.ts";
 import type { Messages } from "../lib/messages.ts";
 import {
-  AGE_MAX,
-  BIO_MAX_LENGTH,
-  INTERESTS_MAX_LENGTH,
-  NAME_MAX_LENGTH,
+  MAX_LENGTH,
   PHOTO_MAX_SIZE,
   fitWithin,
-  parseAge,
   type Profile,
+  type ProfileTextField,
 } from "../lib/profile.ts";
 import { SCREEN_HASH } from "../lib/screen.ts";
 import { ProfileCard } from "./ProfileCard.tsx";
@@ -17,6 +15,9 @@ type ProfileScreenProps = {
   profile: Profile;
   /** Saves the profile; returns false when the browser refused to store it. */
   onChange: (profile: Profile) => boolean;
+  /** Texts are edited per language: this is the version being edited. */
+  language: Language;
+  onSwitchLanguage: () => void;
   t: Messages;
 };
 
@@ -49,13 +50,19 @@ async function toPhotoDataUrl(file: File): Promise<string> {
 }
 
 const fieldClass =
-  "w-full rounded-tag border-2 border-ink bg-card px-3 py-2 placeholder:text-ink-soft focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-carrot";
+  "w-full rounded-tag border-2 border-ink bg-card px-3 py-2 font-normal placeholder:text-ink-soft focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-carrot";
 const buttonClass =
   "cursor-pointer rounded-full border-2 border-ink px-4 py-1.5 font-semibold transition-transform hover:scale-105 active:scale-95 motion-reduce:transition-none";
 const focusRing =
   "focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-carrot";
 
-export function ProfileScreen({ profile, onChange, t }: ProfileScreenProps) {
+export function ProfileScreen({
+  profile,
+  onChange,
+  language,
+  onSwitchLanguage,
+  t,
+}: ProfileScreenProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [error, setError] = useState("");
   const id = useId();
@@ -63,8 +70,18 @@ export function ProfileScreen({ profile, onChange, t }: ProfileScreenProps) {
   // Moving focus to the heading tells keyboard and screen reader users the screen changed.
   useEffect(() => headingRef.current?.focus(), []);
 
-  function update(changes: Partial<Profile>) {
-    onChange({ ...profile, ...changes });
+  function setText(field: ProfileTextField, value: string) {
+    onChange({ ...profile, [field]: { ...profile[field], [language]: value } });
+  }
+
+  function textProps(field: ProfileTextField) {
+    return {
+      value: profile[field][language],
+      maxLength: MAX_LENGTH[field],
+      onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+        setText(field, event.currentTarget.value),
+      className: fieldClass,
+    };
   }
 
   async function handlePhoto(event: ChangeEvent<HTMLInputElement>) {
@@ -109,7 +126,7 @@ export function ProfileScreen({ profile, onChange, t }: ProfileScreenProps) {
         <p className="text-ink-soft text-sm font-semibold">
           {t.profile.preview}
         </p>
-        <ProfileCard profile={profile} t={t} />
+        <ProfileCard profile={profile} language={language} t={t} />
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -130,7 +147,7 @@ export function ProfileScreen({ profile, onChange, t }: ProfileScreenProps) {
           <button
             type="button"
             onClick={() => {
-              update({ photo: null });
+              onChange({ ...profile, photo: null });
               setError("");
             }}
             className={`${buttonClass} bg-card ${focusRing}`}
@@ -145,44 +162,44 @@ export function ProfileScreen({ profile, onChange, t }: ProfileScreenProps) {
         </p>
       )}
 
+      <div className="rounded-tag bg-blush flex flex-col items-start gap-2 p-3 text-sm">
+        <p>{t.profile.editingIn}</p>
+        <button
+          type="button"
+          onClick={onSwitchLanguage}
+          lang={t.switchLanguage.to}
+          className={`${buttonClass} bg-card text-sm ${focusRing}`}
+        >
+          {t.profile.editOther}
+        </button>
+      </div>
+
       <label className="flex flex-col gap-1 font-semibold">
         {t.profile.name}
         <input
           type="text"
-          value={profile.name}
-          maxLength={NAME_MAX_LENGTH}
           placeholder={t.profile.namePlaceholder}
-          autoComplete="given-name"
-          onChange={(event) => update({ name: event.currentTarget.value })}
-          className={`${fieldClass} font-normal`}
+          autoComplete="nickname"
+          {...textProps("name")}
         />
       </label>
 
       <label className="flex flex-col gap-1 font-semibold">
         {t.profile.age}
         <input
-          type="number"
-          inputMode="numeric"
-          min={0}
-          max={AGE_MAX}
-          value={profile.age ?? ""}
+          type="text"
           placeholder={t.profile.agePlaceholder}
-          onChange={(event) =>
-            update({ age: parseAge(event.currentTarget.value) })
-          }
-          className={`${fieldClass} font-normal`}
+          {...textProps("age")}
         />
       </label>
 
       <label className="flex flex-col gap-1 font-semibold">
         {t.profile.bio}
         <textarea
-          value={profile.bio}
-          maxLength={BIO_MAX_LENGTH}
           rows={3}
           placeholder={t.profile.bioPlaceholder}
-          onChange={(event) => update({ bio: event.currentTarget.value })}
-          className={`${fieldClass} resize-none font-normal`}
+          {...textProps("bio")}
+          className={`${fieldClass} resize-none`}
         />
       </label>
 
@@ -190,11 +207,8 @@ export function ProfileScreen({ profile, onChange, t }: ProfileScreenProps) {
         {t.profile.interests}
         <input
           type="text"
-          value={profile.interests}
-          maxLength={INTERESTS_MAX_LENGTH}
           aria-describedby={`${id}-interests-hint`}
-          onChange={(event) => update({ interests: event.currentTarget.value })}
-          className={`${fieldClass} font-normal`}
+          {...textProps("interests")}
         />
         <span
           id={`${id}-interests-hint`}

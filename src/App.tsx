@@ -16,6 +16,7 @@ import {
   type Language,
 } from "./lib/i18n.ts";
 import { MESSAGES } from "./lib/messages.ts";
+import { DEFAULT_PROFILE } from "./lib/profile.default.ts";
 import { loadProfile, saveProfile, type Profile } from "./lib/profile.ts";
 import { screenFromHash } from "./lib/screen.ts";
 import { loadState, saveState } from "./lib/storage.ts";
@@ -39,7 +40,7 @@ export function App() {
   // Ids, not horse objects, so a language switch re-translates everything.
   const [matchId, setMatchId] = useState<string | null>(null);
   const [profile, setProfile] = useState(() =>
-    loadProfile(window.localStorage),
+    loadProfile(window.localStorage, DEFAULT_PROFILE),
   );
   const [lastDecision, setLastDecision] = useState<Decision>("like");
   const [announcement, setAnnouncement] = useState("");
@@ -130,6 +131,8 @@ export function App() {
           <ProfileScreen
             profile={profile}
             onChange={handleProfileChange}
+            language={language}
+            onSwitchLanguage={() => setLanguage(t.switchLanguage.to)}
             t={t}
           />
         ) : screen === "matches" ? (

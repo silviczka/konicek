@@ -1,41 +1,49 @@
+import type { Language } from "./i18n.ts";
+
+/** A text you write once per language; an empty one falls back to the other. */
+export type LocalizedText = Record<Language, string>;
+
 /** Your own profile. It never leaves the browser: no backend, no login. */
 export type Profile = {
-  name: string;
-  age: number | null;
-  bio: string;
+  name: LocalizedText;
+  /** Free text, so it can be a joke ("o 2 míň než ty"). */
+  age: LocalizedText;
+  bio: LocalizedText;
   /** Raw text as typed, comma separated; see `interestTags`. */
-  interests: string;
-  /** A small image as a data: URL, or null when there is no photo yet. */
+  interests: LocalizedText;
+  /** A small image as a data: URL, or null when there is no photo. */
   photo: string | null;
 };
 
-export const PROFILE_KEY = "konicek:profile";
+export type ProfileTextField = Exclude<keyof Profile, "photo">;
+
+// v2: texts became per-language objects; older saved profiles are ignored.
+export const PROFILE_KEY = "konicek:profile:v2";
+
+const EMPTY_TEXT: LocalizedText = { cs: "", en: "" };
 export const EMPTY_PROFILE: Profile = {
-  name: "",
-  age: null,
-  bio: "",
-  interests: "",
+  name: EMPTY_TEXT,
+  age: EMPTY_TEXT,
+  bio: EMPTY_TEXT,
+  interests: EMPTY_TEXT,
   photo: null,
 };
 
-export const NAME_MAX_LENGTH = 40;
-export const BIO_MAX_LENGTH = 160;
-export const INTERESTS_MAX_LENGTH = 80;
+export const MAX_LENGTH: Record<ProfileTextField, number> = {
+  name: 40,
+  age: 30,
+  bio: 160,
+  interests: 80,
+};
 export const MAX_INTERESTS = 3;
-export const AGE_MAX = 150;
-/** Longest side of the stored photo, in px. Keeps it far below localStorage limits. */
+/** Longest side of a stored photo, in px. Keeps it far below localStorage limits. */
 export const PHOTO_MAX_SIZE = 512;
 
-function text(value: unknown, maxLength: number): string {
-  return typeof value === "string" ? value.slice(0, maxLength) : "";
-}
+const OTHER: Record<Language, Language> = { cs: "en", en: "cs" };
 
-/** Whole years from 0 to AGE_MAX, or null for empty or nonsense input. */
-export function parseAge(value: unknown): number | null {
-  const age = typeof value === "string" ? Number(value.trim()) : value;
-  if (typeof age !== "number" || !Number.isFinite(age)) return null;
-  if (typeof value === "string" && value.trim() === "") return null;
-  return Math.min(AGE_MAX, Math.max(0, Math.round(age)));
+/** The text in `language`, or the other language's when that one is empty. */
+export function textIn(text: LocalizedText, language: Language): string {
+  return text[language].trim() || text[OTHER[language]].trim();
 }
 
 /** "mrkev, kafe,, Mrkev , jízda, x" -> ["mrkev", "kafe", "jízda"] */
@@ -50,28 +58,39 @@ export function interestTags(interests: string): string[] {
   return tags;
 }
 
-export function loadProfile(storage: Pick<Storage, "getItem">): Profile {
+function localizedText(value: unknown, maxLength: number): LocalizedText {
+  const data = (typeof value === "object" && value) || {};
+  const pick = (v: unknown) =>
+    typeof v === "string" ? v.slice(0, maxLength) : "";
+  return {
+    cs: pick((data as Record<string, unknown>).cs),
+    en: pick((data as Record<string, unknown>).en),
+  };
+}
+
+/** Reads the saved profile; `fallback` is used when nothing (valid) is saved. */
+export function loadProfile(
+  storage: Pick<Storage, "getItem">,
+  fallback: Profile,
+): Profile {
   try {
     const raw = storage.getItem(PROFILE_KEY);
-    if (!raw) return EMPTY_PROFILE;
+    if (!raw) return fallback;
     const data: unknown = JSON.parse(raw);
-    if (typeof data !== "object" || data === null) return EMPTY_PROFILE;
-    const { name, age, bio, interests, photo } = data as Record<
-      string,
-      unknown
-    >;
+    if (typeof data !== "object" || data === null) return fallback;
+    const saved = data as Record<string, unknown>;
     return {
-      name: text(name, NAME_MAX_LENGTH),
-      age: parseAge(age),
-      bio: text(bio, BIO_MAX_LENGTH),
-      interests: text(interests, INTERESTS_MAX_LENGTH),
+      name: localizedText(saved.name, MAX_LENGTH.name),
+      age: localizedText(saved.age, MAX_LENGTH.age),
+      bio: localizedText(saved.bio, MAX_LENGTH.bio),
+      interests: localizedText(saved.interests, MAX_LENGTH.interests),
       photo:
-        typeof photo === "string" && photo.startsWith("data:image/")
-          ? photo
+        typeof saved.photo === "string" && saved.photo.startsWith("data:image/")
+          ? saved.photo
           : null,
     };
   } catch {
-    return EMPTY_PROFILE;
+    return fallback;
   }
 }
 
