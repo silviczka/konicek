@@ -7,7 +7,7 @@ type DecisionButtonsProps = {
 };
 
 const buttonClass =
-  "grid size-18 place-items-center rounded-full border-2 border-ink bg-card text-3xl shadow-card transition-transform hover:scale-105 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-carrot active:scale-95 motion-reduce:transition-none";
+  "grid size-18 touch-manipulation place-items-center rounded-full border-2 border-ink bg-card text-3xl shadow-card transition-transform hover:scale-105 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-carrot active:scale-95 motion-reduce:transition-none";
 
 export function DecisionButtons({ onDecide, t }: DecisionButtonsProps) {
   return (

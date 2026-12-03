@@ -45,7 +45,7 @@ export function SwipeCard({ horse, decision, onDecide, t }: SwipeCardProps) {
 
   return (
     <motion.div
-      className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing"
+      className="absolute inset-0 cursor-grab touch-pan-y select-none active:cursor-grabbing"
       style={{ x, rotate }}
       drag="x"
       dragConstraints={{ left: 0, right: 0 }}

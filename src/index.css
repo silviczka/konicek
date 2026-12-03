@@ -30,4 +30,12 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
   }
+
+  /* On tall desktop screens the phone-sized app sits in the middle, not at the top. */
+  #root {
+    display: flex;
+    min-height: 100dvh;
+    flex-direction: column;
+    justify-content: center;
+  }
 }
