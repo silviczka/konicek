@@ -6,11 +6,18 @@ import type { Messages } from "../lib/messages.ts";
 type MatchDialogProps = {
   /** The horse you just matched with; null keeps the dialog closed. */
   horse: HorseWithPhoto | null;
+  /** Your profile photo (data URL); without one the circle just says "TY". */
+  profilePhoto: string | null;
   onClose: () => void;
   t: Messages;
 };
 
-export function MatchDialog({ horse, onClose, t }: MatchDialogProps) {
+export function MatchDialog({
+  horse,
+  profilePhoto,
+  onClose,
+  t,
+}: MatchDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const reduceMotion = useReducedMotion();
   const isOpen = horse !== null;
@@ -42,9 +49,17 @@ export function MatchDialog({ horse, onClose, t }: MatchDialogProps) {
             {t.matchDialog.title} <span aria-hidden="true">💘</span>
           </h2>
           <div aria-hidden="true" className="flex">
-            <span className="border-ink bg-hay font-display grid size-28 place-items-center rounded-full border-2 text-3xl font-semibold">
-              {t.matchDialog.you}
-            </span>
+            {profilePhoto ? (
+              <img
+                src={profilePhoto}
+                alt=""
+                className="border-ink bg-hay size-28 rounded-full border-2 object-cover"
+              />
+            ) : (
+              <span className="border-ink bg-hay font-display grid size-28 place-items-center rounded-full border-2 text-3xl font-semibold">
+                {t.matchDialog.you}
+              </span>
+            )}
             <img
               src={horse.photoUrl}
               alt=""

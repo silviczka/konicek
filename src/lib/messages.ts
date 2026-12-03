@@ -1,4 +1,5 @@
 import { formatNumber, type Language } from "./i18n.ts";
+import type { Screen } from "./screen.ts";
 import type { Decision } from "./swipe.ts";
 import { czechPlural } from "./text.ts";
 
@@ -8,7 +9,7 @@ import { czechPlural } from "./text.ts";
  */
 export type Messages = {
   appName: string;
-  documentTitle: { deck: string; matches: string };
+  documentTitle: Record<Screen, string>;
   /** The button that switches to the *other* language, labeled in that language. */
   switchLanguage: { to: Language; label: string; ariaLabel: string };
   matchesLink: (count: number) => string;
@@ -34,6 +35,28 @@ export type Messages = {
     restart: string;
   };
   matches: { back: string; title: string; empty: string; goSwipe: string };
+  profile: {
+    link: string;
+    title: string;
+    back: string;
+    preview: string;
+    anonymous: string;
+    noPhoto: string;
+    upload: string;
+    change: string;
+    remove: string;
+    name: string;
+    namePlaceholder: string;
+    age: string;
+    agePlaceholder: string;
+    bio: string;
+    bioPlaceholder: string;
+    interests: string;
+    interestsHint: string;
+    privacy: string;
+    notImage: string;
+    saveFailed: string;
+  };
   announce: {
     decision: (name: string, decision: Decision) => string;
     match: string;
@@ -58,6 +81,7 @@ const cs: Messages = {
   documentTitle: {
     deck: "Koníček 🐴",
     matches: "Tvoje shody · Koníček 🐴",
+    profile: "Můj profil · Koníček 🐴",
   },
   switchLanguage: { to: "en", label: "EN", ariaLabel: "Switch to English" },
   matchesLink: (count) => `Shody (${count})`,
@@ -94,6 +118,30 @@ const cs: Messages = {
     empty: "Zatím žádná shoda… Swipuj dál!",
     goSwipe: "Jdu swipovat",
   },
+  profile: {
+    link: "Můj profil",
+    title: "Můj profil",
+    back: "Zpět",
+    preview: "Takhle tě vidí koně",
+    anonymous: "Tajemná neznámá",
+    noPhoto: "Zatím bez fotky",
+    upload: "Nahrát fotku",
+    change: "Změnit fotku",
+    remove: "Odebrat",
+    name: "Jméno",
+    namePlaceholder: "Jak ti říkají v ohradě?",
+    age: "Věk",
+    agePlaceholder: "Kolik ti je?",
+    bio: "O mně",
+    bioPlaceholder:
+      "Napiš něco, na co by kůň swipnul doprava. Zmínka o mrkvi pomáhá.",
+    interests: "Zájmy",
+    interestsHint: "Až 3, oddělené čárkou. Třeba: mrkev, jízda, kafe",
+    privacy:
+      "Všechno zůstává jen v tomhle prohlížeči. Koně nikomu nic nevyzvoní.",
+    notImage: "Tohle není obrázek. Koně chtějí vidět tvář!",
+    saveFailed: "Fotku se nepodařilo uložit. Zkus jinou, menší.",
+  },
   announce: {
     decision: (name, decision) =>
       `${name}: ${decision === "like" ? "ano" : "ne"}.`,
@@ -109,6 +157,7 @@ const en: Messages = {
   documentTitle: {
     deck: "Neighbr 🐴",
     matches: "Your matches · Neighbr 🐴",
+    profile: "My profile · Neighbr 🐴",
   },
   switchLanguage: { to: "cs", label: "CZ", ariaLabel: "Přepnout do češtiny" },
   matchesLink: (count) => `Matches (${count})`,
@@ -145,6 +194,29 @@ const en: Messages = {
     title: "Your matches",
     empty: "No matches yet… Plenty more horses in the field!",
     goSwipe: "Back to swiping",
+  },
+  profile: {
+    link: "My profile",
+    title: "My profile",
+    back: "Back",
+    preview: "How the horses see you",
+    anonymous: "Mysterious Stranger",
+    noPhoto: "No photo yet",
+    upload: "Upload a photo",
+    change: "Change photo",
+    remove: "Remove",
+    name: "Name",
+    namePlaceholder: "What do they call you at the stables?",
+    age: "Age",
+    agePlaceholder: "How many candles?",
+    bio: "About me",
+    bioPlaceholder:
+      "Write something a horse would swipe right on. Mentioning carrots helps.",
+    interests: "Interests",
+    interestsHint: "Up to 3, comma separated. E.g. carrots, riding, coffee",
+    privacy: "Everything stays in this browser. The horses won't tell a soul.",
+    notImage: "That's not a picture. The horses want to see your face!",
+    saveFailed: "Couldn't save that photo. Try a smaller one.",
   },
   announce: {
     decision: (name, decision) =>

@@ -6,6 +6,7 @@ import { HorseCard } from "./components/HorseCard.tsx";
 import { MatchesList } from "./components/MatchesList.tsx";
 import { MatchDialog } from "./components/MatchDialog.tsx";
 import { OutOfHorses } from "./components/OutOfHorses.tsx";
+import { ProfileScreen } from "./components/ProfileScreen.tsx";
 import { SwipeCard } from "./components/SwipeCard.tsx";
 import { HORSES } from "./lib/catalog.ts";
 import {
@@ -15,6 +16,7 @@ import {
   type Language,
 } from "./lib/i18n.ts";
 import { MESSAGES } from "./lib/messages.ts";
+import { loadProfile, saveProfile, type Profile } from "./lib/profile.ts";
 import { screenFromHash } from "./lib/screen.ts";
 import { loadState, saveState } from "./lib/storage.ts";
 import {
@@ -36,6 +38,9 @@ export function App() {
   );
   // Ids, not horse objects, so a language switch re-translates everything.
   const [matchId, setMatchId] = useState<string | null>(null);
+  const [profile, setProfile] = useState(() =>
+    loadProfile(window.localStorage),
+  );
   const [lastDecision, setLastDecision] = useState<Decision>("like");
   const [announcement, setAnnouncement] = useState("");
   const [screen, setScreen] = useState(() =>
@@ -83,6 +88,13 @@ export function App() {
     );
   }
 
+  function handleProfileChange(changed: Profile): boolean {
+    // Only show what was really saved, so a refresh never "loses" anything.
+    const saved = saveProfile(window.localStorage, changed);
+    if (saved) setProfile(changed);
+    return saved;
+  }
+
   function handleRestart() {
     setState(restart(state));
     setAnnouncement(t.announce.restart);
@@ -108,12 +120,19 @@ export function App() {
       {screen === "deck" && (
         <Header
           matchCount={state.matchIds.length}
+          profilePhoto={profile.photo}
           onSwitchLanguage={() => setLanguage(t.switchLanguage.to)}
           t={t}
         />
       )}
       <main className="flex min-h-0 flex-1 flex-col gap-5">
-        {screen === "matches" ? (
+        {screen === "profile" ? (
+          <ProfileScreen
+            profile={profile}
+            onChange={handleProfileChange}
+            t={t}
+          />
+        ) : screen === "matches" ? (
           <MatchesList matches={matchedHorses(horses, state)} t={t} />
         ) : (
           <>
@@ -153,7 +172,12 @@ export function App() {
       <p role="status" className="sr-only">
         {announcement}
       </p>
-      <MatchDialog horse={match} onClose={() => setMatchId(null)} t={t} />
+      <MatchDialog
+        horse={match}
+        profilePhoto={profile.photo}
+        onClose={() => setMatchId(null)}
+        t={t}
+      />
     </div>
   );
 }

@@ -6,6 +6,10 @@ describe("screenFromHash", () => {
     expect(screenFromHash("#shody")).toBe("matches");
   });
 
+  it("shows the profile for #profil", () => {
+    expect(screenFromHash("#profil")).toBe("profile");
+  });
+
   it.each(["", "#", "#neco-jineho"])("shows the deck for %j", (hash) => {
     expect(screenFromHash(hash)).toBe("deck");
   });
