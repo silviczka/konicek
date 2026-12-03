@@ -178,5 +178,20 @@
       "dětský pokoj"
     ],
     "photo": "kone/hopik.svg"
+  },
+  {
+    "id": "kafik",
+    "name": "Kafík",
+    "age": 4,
+    "breed": "Shetlandský pony (barista)",
+    "distanceKm": 0.4,
+    "likesYou": true,
+    "bio": "Udělám ti flat white se srdíčkem v pěně. A pak tě odvezu domů.",
+    "interests": [
+      "latte art",
+      "zrnková káva",
+      "ranní směny"
+    ],
+    "photo": "kone/kafik.svg"
   }
 ]
